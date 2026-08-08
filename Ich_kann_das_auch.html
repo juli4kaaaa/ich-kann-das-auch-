@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ich kann das auch</title>
+<style>
+  :root{
+    --bg:#0e0e12; --card:#17171d; --text:#f7f4ef; --muted:#a8a5ad;
+    --accent:#e7a0b5; --accent2:#f4c7d4; --line:#2a2931;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    color:var(--text); background:
+      radial-gradient(circle at 20% 10%, rgba(231,160,181,.18), transparent 30%),
+      radial-gradient(circle at 90% 90%, rgba(231,160,181,.10), transparent 30%), var(--bg);
+    min-height:100vh;
+  }
+  .wrap{width:min(760px,92%);margin:auto;padding:28px 0 60px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:45px}
+  .logo{font-weight:800;letter-spacing:.08em;font-size:13px;text-transform:uppercase}
+  .counter{color:var(--muted);font-size:13px}
+  .hero{text-align:center;margin:40px 0 34px}
+  .eyebrow{color:var(--accent);font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:12px}
+  h1{font-family:Georgia,serif;font-size:clamp(42px,9vw,74px);line-height:.95;margin:14px 0}
+  .hero p{color:var(--muted);font-size:16px;line-height:1.6;max-width:560px;margin:18px auto}
+  button{
+    border:0; cursor:pointer; color:#171217; background:var(--accent2);
+    font-weight:800; border-radius:999px; padding:14px 22px; font-size:15px;
+    transition:.2s transform,.2s opacity;
+  }
+  button:hover{transform:translateY(-2px)}
+  .ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .hidden{display:none!important}
+  .progress{height:4px;background:#222129;border-radius:20px;overflow:hidden;margin:0 0 28px}
+  .bar{height:100%;background:var(--accent);width:0;transition:.35s}
+  .card{
+    background:rgba(23,23,29,.9);border:1px solid var(--line);border-radius:28px;
+    padding:30px;box-shadow:0 20px 70px rgba(0,0,0,.25)
+  }
+  .tag{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .question{font-family:Georgia,serif;font-size:clamp(27px,6vw,42px);line-height:1.1;margin:14px 0 25px}
+  textarea{
+    width:100%;min-height:145px;resize:vertical;background:#101015;color:var(--text);
+    border:1px solid var(--line);border-radius:18px;padding:17px;font:inherit;outline:none;
+  }
+  textarea:focus{border-color:var(--accent)}
+  .actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .chip{border:1px solid var(--line);background:#111117;color:var(--text);padding:11px 14px;border-radius:999px;cursor:pointer}
+  .chip.selected{border-color:var(--accent);background:rgba(231,160,181,.13)}
+  .result{text-align:center;padding:20px 5px}
+  .result h2{font-family:Georgia,serif;font-size:42px;margin:8px 0 15px}
+  .result p{color:var(--muted);line-height:1.7}
+  .answers{text-align:left;margin-top:30px}
+  .answer{border-top:1px solid var(--line);padding:17px 0}
+  .answer small{color:var(--accent);font-weight:800}
+  .answer strong{display:block;margin:5px 0}
+  .footer{text-align:center;color:#77747d;font-size:12px;margin-top:28px;line-height:1.5}
+  .intro-note{font-size:13px;color:#77747d;margin-top:16px}
+  @media(max-width:600px){.card{padding:22px}.actions button{padding:12px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">Ich kann das auch</div>
+    <div class="counter" id="counter"></div>
+  </div>
+
+  <section id="intro" class="hero">
+    <div class="eyebrow">Keine Bewerbung. Kein Verhör.</div>
+    <h1>Ein bisschen<br>ehrlicher.</h1>
+    <p>Jamil, hier geht es nicht darum, die „richtigen“ Antworten zu geben. Einfach spontan antworten. Manche Fragen sind lustig, manche frech und ein paar gehen etwas tiefer.</p>
+    <button type="button" id="startBtn">Okay, ich bin dabei →</button>
+    <div class="intro-note">Dauert ungefähr 7–10 Minuten · Antworten werden nur auf dieser Seite gespeichert.</div>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="card">
+      <div class="tag" id="category"></div>
+      <div class="question" id="question"></div>
+      <div id="inputArea"></div>
+      <div class="actions">
+        <button type="button" class="ghost" id="backBtn">← Zurück</button>
+        <button type="button" id="nextBtn">Weiter →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="card result">
+      <div class="eyebrow">Danke, Jamil.</div>
+      <h2>Jetzt wird's interessant.</h2>
+      <p>Du hast dir gerade selbst ein paar Fragen beantwortet, die man beim normalen Kennenlernen meistens viel zu spät stellt.</p>
+      <button type="button" id="answersBtn">Meine Antworten ansehen</button>
+      <div id="answers" class="answers hidden"></div>
+      <br>
+      <button type="button" class="ghost" id="restartBtn">Nochmal von vorn</button>
+    </div>
+  </section>
+
+  <div class="footer">Made for getting to know the person behind the first impression. ♡</div>
+</div>
+
+<script>
+const questions = [
+ {c:"😂 Locker",q:"Was ist eine völlig unnötige Sache, bei der du trotzdem extrem wählerisch bist?",t:"text"},
+ {c:"😏 Flirty",q:"Was müsste eine Frau machen, damit du nach einem Date denkst: „Okay… die ist anders.“?",t:"text"},
+ {c:"🙈 Ehrlich",q:"Was ist etwas Peinliches über dich, das man erst nach einer Weile herausfindet?",t:"text"},
+ {c:"🧠 Charakter",q:"Welche Eigenschaft an dir wird von anderen am häufigsten falsch eingeschätzt?",t:"text"},
+ {c:"❤️ Dating",q:"Was ist für dich attraktiver: jemand, der dir sehr ähnlich ist – oder jemand, der dich komplett ergänzt?",t:"chips",o:["Ähnlich","Komplett anders","Kommt auf die Person an"]},
+ {c:"🚩 Red Flag",q:"Welche deiner eigenen Eigenschaften könnte beim Kennenlernen eine kleine Red Flag sein?",t:"text"},
+ {c:"💬 Streit",q:"Wenn du sauer bist: willst du sofort reden, erstmal Abstand oder tust du so, als wäre alles okay?",t:"chips",o:["Sofort reden","Erstmal Abstand","Tue so als wäre nichts","Kommt drauf an"]},
+ {c:"🌙 Tief",q:"Was ist etwas, das du selten erzählst, aber eigentlich gerne möchtest, dass jemand über dich versteht?",t:"text"},
+ {c:"❤️ Nähe",q:"Woran merkt man bei dir, dass du jemanden wirklich magst – auch wenn du es nicht sagst?",t:"text"},
+ {c:"😂 Unvernünftig",q:"Für welche komplett unnötige Sache würdest du spontan 500 € ausgeben?",t:"text"},
+ {c:"👀 Erste Wirkung",q:"Was glaubst du, was Menschen zuerst an dir falsch interpretieren?",t:"text"},
+ {c:"🏡 Zukunft",q:"Stell dir vor, du bist 30 und alles läuft gut: Wie sieht dein Leben dann ungefähr aus?",t:"text"},
+ {c:"❤️ Beziehungen",q:"Was ist dir wichtiger: starke Anziehung oder absolute emotionale Sicherheit?",t:"chips",o:["Anziehung","Sicherheit","Beides muss stimmen"]},
+ {c:"🫣 Verletzlich",q:"Was fällt dir schwerer: jemandem zu sagen „Ich brauche dich“ oder „Du hast mich verletzt“?",t:"chips",o:["Ich brauche dich","Du hast mich verletzt","Beides"]},
+ {c:"🔥 Frech",q:"Was ist dein gefährlichster Charme-Move, wenn du jemanden wirklich interessant findest?",t:"text"},
+ {c:"🧩 Tiefer",q:"Was möchtest du in einer Beziehung niemals wieder erleben?",t:"text"},
+ {c:"✨ Schlussfrage",q:"Wenn jemand dich wirklich kennenlernen möchte: Was sollte diese Person unbedingt über dich wissen?",t:"text"}
+];
+
+let i=0, answers=Array(questions.length).fill("");
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("startBtn").addEventListener("click", start);
+  document.getElementById("backBtn").addEventListener("click", back);
+  document.getElementById("nextBtn").addEventListener("click", next);
+  document.getElementById("answersBtn").addEventListener("click", showAnswers);
+  document.getElementById("restartBtn").addEventListener("click", restart);
+});
+
+function start(){document.getElementById("intro").classList.add("hidden");document.getElementById("quiz").classList.remove("hidden");render();}
+function render(){
+ const q=questions[i];
+ document.getElementById("category").textContent=q.c;
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("counter").textContent=`${i+1} / ${questions.length}`;
+ document.getElementById("bar").style.width=((i+1)/questions.length*100)+"%";
+ document.getElementById("backBtn").style.visibility=i===0?"hidden":"visible";
+ const area=document.getElementById("inputArea");
+ area.innerHTML="";
+ if(q.t==="text"){
+   const ta=document.createElement("textarea"); ta.placeholder="Schreib einfach, was dir als Erstes in den Kopf kommt…"; ta.value=answers[i];
+   ta.oninput=e=>answers[i]=e.target.value; area.appendChild(ta);
+ } else {
+   const chips=document.createElement("div");chips.className="chips";
+   q.o.forEach(opt=>{
+     const b=document.createElement("div");b.className="chip"+(answers[i]===opt?" selected":"");b.textContent=opt;
+     b.onclick=()=>{answers[i]=opt;render()};chips.appendChild(b);
+   });area.appendChild(chips);
+ }
+ document.getElementById("nextBtn").textContent=i===questions.length-1?"Fertig ✓":"Weiter →";
+}
+function next(){if(i<questions.length-1){i++;render()}else finish();}
+function back(){if(i>0){i--;render()}}
+function finish(){document.getElementById("quiz").classList.add("hidden");document.getElementById("result").classList.remove("hidden");document.getElementById("counter").textContent="Geschafft ♡";}
+function showAnswers(){
+ const box=document.getElementById("answers");box.classList.remove("hidden");
+ box.innerHTML=questions.map((q,n)=>`<div class="answer"><small>${q.c}</small><strong>${q.q}</strong><div>${escapeHtml(answers[n]||"Keine Antwort")}</div></div>`).join("");
+}
+function restart(){i=0;answers=Array(questions.length).fill("");document.getElementById("result").classList.add("hidden");document.getElementById("answers").classList.add("hidden");document.getElementById("intro").classList.remove("hidden");document.getElementById("counter").textContent="";}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
+</script>
+</body>
+</html>
